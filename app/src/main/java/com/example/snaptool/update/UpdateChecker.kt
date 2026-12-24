@@ -87,6 +87,21 @@ object UpdateChecker {
 
     fun isNewer(tag: String, currentVersion: String): Boolean = compareVersions(tag, currentVersion) > 0
 
+    fun selectNewest(releases: List<ReleaseInfo>, currentVersion: String): ReleaseInfo? =
+        releases.filter { isNewer(it.tag, currentVersion) }.maxWithOrNull { left, right ->
+            val byVersion = compareVersions(left.tag, right.tag)
+            if (byVersion != 0) byVersion else hostRank(right.source.host) - hostRank(left.source.host)
+        }
+
+    // 同一版本在多个仓库同时存在时，按此顺序取下载源（数值越小优先级越高）
+    private fun hostRank(host: RepoHost): Int = when (host) {
+        RepoHost.GITCODE -> 0
+        RepoHost.GITHUB -> 1
+        RepoHost.GITEE -> 2
+        RepoHost.GITLAB -> 3
+        RepoHost.GITEA -> 4
+    }
+
     fun compareVersions(left: String, right: String): Int {
         val leftParts = versionParts(left)
         val rightParts = versionParts(right)

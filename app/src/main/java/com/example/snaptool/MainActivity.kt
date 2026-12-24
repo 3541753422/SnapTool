@@ -34,6 +34,7 @@ import com.example.snaptool.data.WatermarkStyle
 import com.example.snaptool.databinding.ActivityMainBinding
 import com.example.snaptool.databinding.ItemPresetBinding
 import com.example.snaptool.ui.applySystemBarInsets
+import com.example.snaptool.update.UpdatePrompter
 import com.google.android.material.chip.Chip
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -60,6 +61,13 @@ class MainActivity : AppCompatActivity() {
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { requestCapture() }
 
+    private val updateInstallPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            updatePrompter.onInstallPermissionResult()
+        }
+
+    private lateinit var updatePrompter: UpdatePrompter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
@@ -67,6 +75,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         applySystemBarInsets(binding.root)
         settings = AppSettings(this)
+        updatePrompter = UpdatePrompter(this, updateInstallPermissionLauncher)
 
         binding.btnToggle.setOnClickListener {
             if (CaptureService.isRunning.value) CaptureService.stop(this) else startCaptureService()
@@ -96,6 +105,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         updateServiceState(CaptureService.isRunning.value)
         loadHistory()
+        updatePrompter.check(auto = true)
     }
 
     private fun startCaptureService() {

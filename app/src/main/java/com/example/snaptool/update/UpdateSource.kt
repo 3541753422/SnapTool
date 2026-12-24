@@ -29,9 +29,9 @@ data class UpdateSource(val host: RepoHost, val owner: String, val repo: String)
 
     companion object {
         val DEFAULT_REPOS: List<String> = listOf(
+            "https://gitcode.com/suiying112/SnapTool",
             "https://github.com/3541753422/SnapTool",
             "https://gitee.com/fragmentary-shadow/SnapTool",
-            "https://gitcode.com/suiying112/SnapTool",
             "https://gitlab.com/3541753422/snaptool",
             "https://gitea.com/suiying1120/SnapTool"
         )
