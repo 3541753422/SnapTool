@@ -6,7 +6,8 @@ enum class RepoHost(val label: String, val domain: String) {
     GITHUB("GitHub", "github.com"),
     GITEE("Gitee", "gitee.com"),
     GITCODE("GitCode", "gitcode.com"),
-    GITLAB("GitLab", "gitlab.com")
+    GITLAB("GitLab", "gitlab.com"),
+    GITEA("Gitea", "gitea.com")
 }
 
 data class UpdateSource(val host: RepoHost, val owner: String, val repo: String) {
@@ -18,6 +19,7 @@ data class UpdateSource(val host: RepoHost, val owner: String, val repo: String)
             RepoHost.GITHUB -> "https://api.github.com/repos/$owner/$repo/releases/latest"
             RepoHost.GITEE -> "https://gitee.com/api/v5/repos/$owner/$repo/releases/latest"
             RepoHost.GITCODE -> "https://api.gitcode.com/api/v5/repos/$owner/$repo/releases/latest"
+            RepoHost.GITEA -> "https://gitea.com/api/v1/repos/$owner/$repo/releases/latest"
             RepoHost.GITLAB -> "https://gitlab.com/api/v4/projects/" +
                 URLEncoder.encode("$owner/$repo", "UTF-8") + "/releases?per_page=1"
         }
