@@ -24,11 +24,12 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(KEY_OPEN_EDITOR, true)
         set(value) = prefs.edit().putBoolean(KEY_OPEN_EDITOR, value).apply()
 
-    var watermarkStyle: WatermarkStyle
-        get() = prefs.getString(KEY_WATERMARK_STYLE, null)
-            ?.let { name -> WatermarkStyle.entries.firstOrNull { it.name == name } }
-            ?: WatermarkStyle.NONE
-        set(value) = prefs.edit().putString(KEY_WATERMARK_STYLE, value.name).apply()
+    var watermarkStyles: Set<WatermarkStyle>
+        get() = prefs.getStringSet(KEY_WATERMARK_STYLES, emptySet())
+            .orEmpty()
+            .mapNotNull { name -> WatermarkStyle.entries.firstOrNull { it.name == name } }
+            .toSet()
+        set(value) = prefs.edit().putStringSet(KEY_WATERMARK_STYLES, value.map { it.name }.toSet()).apply()
 
     var watermarkText: String
         get() = prefs.getString(KEY_WATERMARK_TEXT, "").orEmpty()
@@ -54,7 +55,7 @@ class AppSettings(context: Context) {
         private const val KEY_USE_JPEG = "use_jpeg"
         private const val KEY_JPEG_QUALITY = "jpeg_quality"
         private const val KEY_OPEN_EDITOR = "open_editor"
-        private const val KEY_WATERMARK_STYLE = "watermark_style"
+        private const val KEY_WATERMARK_STYLES = "watermark_styles"
         private const val KEY_WATERMARK_TEXT = "watermark_text"
         private const val KEY_UPDATE_REPOS = "update_repos"
         private const val KEY_BALL_X = "ball_x"

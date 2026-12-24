@@ -27,6 +27,7 @@ import com.example.snaptool.data.ImageStore
 import com.example.snaptool.data.ScreenshotAdapter
 import com.example.snaptool.data.WatermarkStyle
 import com.example.snaptool.databinding.ActivityMainBinding
+import com.google.android.material.chip.Chip
 import com.example.snaptool.ui.applySystemBarInsets
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
@@ -168,32 +169,31 @@ class MainActivity : AppCompatActivity() {
             settings.openEditor = isChecked
         }
 
-        binding.watermarkGroup.check(
-            when (settings.watermarkStyle) {
-                WatermarkStyle.NONE -> R.id.chipWatermarkNone
-                WatermarkStyle.TEXT -> R.id.chipWatermarkText
-                WatermarkStyle.AUTHOR -> R.id.chipWatermarkAuthor
-                WatermarkStyle.TIME -> R.id.chipWatermarkTime
-                WatermarkStyle.APP_NAME -> R.id.chipWatermarkAppName
-            }
-        )
-        binding.watermarkTextLayout.isVisible = settings.watermarkStyle == WatermarkStyle.TEXT
+        val styles = settings.watermarkStyles
+        WatermarkStyle.entries.forEach { style ->
+            binding.watermarkGroup.findViewById<Chip>(watermarkChipId(style)).isChecked = style in styles
+        }
+        binding.watermarkTextLayout.isVisible = WatermarkStyle.TEXT in styles
         binding.watermarkGroup.setOnCheckedStateChangeListener { _, checkedIds ->
-            val style = when (checkedIds.firstOrNull()) {
-                R.id.chipWatermarkText -> WatermarkStyle.TEXT
-                R.id.chipWatermarkAuthor -> WatermarkStyle.AUTHOR
-                R.id.chipWatermarkTime -> WatermarkStyle.TIME
-                R.id.chipWatermarkAppName -> WatermarkStyle.APP_NAME
-                else -> WatermarkStyle.NONE
-            }
-            settings.watermarkStyle = style
-            binding.watermarkTextLayout.isVisible = style == WatermarkStyle.TEXT
+            val selected = checkedIds.mapNotNull { watermarkStyleOrNull(it) }.toSet()
+            settings.watermarkStyles = selected
+            binding.watermarkTextLayout.isVisible = WatermarkStyle.TEXT in selected
         }
         binding.watermarkTextInput.setText(settings.watermarkText)
         binding.watermarkTextInput.doAfterTextChanged { text ->
             settings.watermarkText = text?.toString().orEmpty()
         }
     }
+
+    private fun watermarkChipId(style: WatermarkStyle): Int = when (style) {
+        WatermarkStyle.TEXT -> R.id.chipWatermarkText
+        WatermarkStyle.AUTHOR -> R.id.chipWatermarkAuthor
+        WatermarkStyle.TIME -> R.id.chipWatermarkTime
+        WatermarkStyle.APP_NAME -> R.id.chipWatermarkAppName
+    }
+
+    private fun watermarkStyleOrNull(chipId: Int): WatermarkStyle? =
+        WatermarkStyle.entries.firstOrNull { watermarkChipId(it) == chipId }
 
     private fun setupHistory() {
         adapter = ScreenshotAdapter(

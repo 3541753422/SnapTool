@@ -34,8 +34,7 @@
     <string name="setting_format">图片格式</string>
     <string name="setting_quality">JPEG 质量：%1$d</string>
     <string name="setting_open_editor">截图后打开编辑器</string>
-    <string name="setting_watermark">水印</string>
-    <string name="watermark_none">无</string>
+    <string name="setting_watermark">水印（可多选）</string>
     <string name="watermark_text">文字</string>
     <string name="watermark_author">作者</string>
     <string name="watermark_time">时间</string>
