@@ -41,6 +41,11 @@
     <string name="watermark_app_name">应用名</string>
     <string name="hint_watermark_text">水印文字</string>
     <string name="watermark_brand">SnapTool</string>
+    <string name="setting_watermark_style">水印风格</string>
+    <string name="preset_camera">相机</string>
+    <string name="preset_minimal">简约</string>
+    <string name="preset_film">胶片</string>
+    <string name="preset_magazine">杂志</string>
 
     <string name="history_title">最近截图</string>
     <string name="history_empty">还没有截图</string>

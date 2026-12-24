@@ -35,6 +35,12 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_WATERMARK_TEXT, "").orEmpty()
         set(value) = prefs.edit().putString(KEY_WATERMARK_TEXT, value).apply()
 
+    var watermarkPreset: WatermarkPreset
+        get() = prefs.getString(KEY_WATERMARK_PRESET, null)
+            ?.let { name -> WatermarkPreset.entries.firstOrNull { it.name == name } }
+            ?: WatermarkPreset.CAMERA
+        set(value) = prefs.edit().putString(KEY_WATERMARK_PRESET, value.name).apply()
+
     var updateRepos: List<String>
         get() = prefs.getStringSet(KEY_UPDATE_REPOS, null)?.toList() ?: UpdateSource.DEFAULT_REPOS
         set(value) = prefs.edit().putStringSet(KEY_UPDATE_REPOS, value.toSet()).apply()
@@ -57,6 +63,7 @@ class AppSettings(context: Context) {
         private const val KEY_OPEN_EDITOR = "open_editor"
         private const val KEY_WATERMARK_STYLES = "watermark_styles"
         private const val KEY_WATERMARK_TEXT = "watermark_text"
+        private const val KEY_WATERMARK_PRESET = "watermark_preset"
         private const val KEY_UPDATE_REPOS = "update_repos"
         private const val KEY_BALL_X = "ball_x"
         private const val KEY_BALL_Y = "ball_y"

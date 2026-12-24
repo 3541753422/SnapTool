@@ -5,11 +5,13 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.GradientDrawable
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.TypedValue
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -25,10 +27,15 @@ import com.example.snaptool.capture.CaptureService
 import com.example.snaptool.data.AppSettings
 import com.example.snaptool.data.ImageStore
 import com.example.snaptool.data.ScreenshotAdapter
+import com.example.snaptool.data.Watermark
+import com.example.snaptool.data.WatermarkPreset
+import com.example.snaptool.data.WatermarkPreview
 import com.example.snaptool.data.WatermarkStyle
 import com.example.snaptool.databinding.ActivityMainBinding
-import com.google.android.material.chip.Chip
+import com.example.snaptool.databinding.ItemPresetBinding
 import com.example.snaptool.ui.applySystemBarInsets
+import com.google.android.material.chip.Chip
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -178,12 +185,58 @@ class MainActivity : AppCompatActivity() {
             val selected = checkedIds.mapNotNull { watermarkStyleOrNull(it) }.toSet()
             settings.watermarkStyles = selected
             binding.watermarkTextLayout.isVisible = WatermarkStyle.TEXT in selected
+            renderPresets()
         }
         binding.watermarkTextInput.setText(settings.watermarkText)
         binding.watermarkTextInput.doAfterTextChanged { text ->
             settings.watermarkText = text?.toString().orEmpty()
+            renderPresets()
+        }
+        renderPresets()
+    }
+
+    private fun renderPresets() {
+        val content = Watermark.content(this, settings.watermarkStyles, settings.watermarkText, System.currentTimeMillis())
+            .let { if (it.isEmpty) Watermark.content(this, WatermarkStyle.entries.toSet(), SAMPLE_TEXT, System.currentTimeMillis()) else it }
+        val selectedPreset = settings.watermarkPreset
+        val outlineColor = MaterialColors.getColor(binding.presetRow, com.google.android.material.R.attr.colorOutline)
+        val accentColor = MaterialColors.getColor(binding.presetRow, com.google.android.material.R.attr.colorPrimary)
+        binding.presetRow.removeAllViews()
+        WatermarkPreset.entries.forEach { preset ->
+            val item = ItemPresetBinding.inflate(layoutInflater, binding.presetRow, false)
+            item.presetName.text = getString(presetLabel(preset))
+            item.presetImage.contentDescription = item.presetName.text
+            item.presetImage.setImageBitmap(WatermarkPreview.render(content, preset))
+            item.presetImage.clipToOutline = true
+            val border = dp(3)
+            item.presetImage.setPadding(border, border, border, border)
+            item.presetImage.background = GradientDrawable().apply {
+                cornerRadius = dp(8).toFloat()
+                setStroke(
+                    dp(if (preset == selectedPreset) 2 else 1),
+                    if (preset == selectedPreset) accentColor else outlineColor
+                )
+            }
+            item.root.setOnClickListener {
+                settings.watermarkPreset = preset
+                renderPresets()
+            }
+            binding.presetRow.addView(item.root)
         }
     }
+
+    private fun presetLabel(preset: WatermarkPreset): Int = when (preset) {
+        WatermarkPreset.CAMERA -> R.string.preset_camera
+        WatermarkPreset.MINIMAL -> R.string.preset_minimal
+        WatermarkPreset.FILM -> R.string.preset_film
+        WatermarkPreset.MAGAZINE -> R.string.preset_magazine
+    }
+
+    private fun dp(value: Int): Int = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        value.toFloat(),
+        resources.displayMetrics
+    ).toInt()
 
     private fun watermarkChipId(style: WatermarkStyle): Int = when (style) {
         WatermarkStyle.TEXT -> R.id.chipWatermarkText
@@ -246,5 +299,6 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val HISTORY_COLUMNS = 3
+        const val SAMPLE_TEXT = "示例文字"
     }
 }

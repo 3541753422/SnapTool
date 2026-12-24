@@ -218,7 +218,8 @@ class CaptureService : Service() {
         val settings = AppSettings(this)
         Watermark.apply(
             bitmap,
-            Watermark.content(this, settings.watermarkStyles, settings.watermarkText, System.currentTimeMillis())
+            Watermark.content(this, settings.watermarkStyles, settings.watermarkText, System.currentTimeMillis()),
+            settings.watermarkPreset
         )
         var failed = false
         try {
