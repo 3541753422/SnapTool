@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import com.example.snaptool.R
 import java.time.Instant
 import java.time.ZoneId
@@ -36,34 +37,40 @@ object Watermark {
         if (texts.isEmpty()) return
         val shortSide = minOf(bitmap.width, bitmap.height)
         val margin = shortSide * MARGIN_RATIO
-        val available = bitmap.width - margin * 2
         val baseTextSize = shortSide * TEXT_SIZE_RATIO
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(TEXT_ALPHA, 255, 255, 255)
+        val padding = baseTextSize * PADDING_RATIO
+        val available = bitmap.width - margin * 2 - padding * 2
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(BACKGROUND_ALPHA, 0, 0, 0)
         }
         val canvas = Canvas(bitmap)
-        var baseline = bitmap.height - margin
+        val right = bitmap.width - margin
+        var baseline = bitmap.height - margin - padding
         for (text in texts) {
-            paint.textSize = baseTextSize
-            val measured = paint.measureText(text)
+            textPaint.textSize = baseTextSize
+            val measured = textPaint.measureText(text)
             if (measured > available) {
-                paint.textSize *= available / measured
+                textPaint.textSize *= available / measured
             }
-            paint.setShadowLayer(
-                paint.textSize * SHADOW_RATIO,
-                0f,
-                0f,
-                Color.argb(SHADOW_ALPHA, 0, 0, 0)
+            val metrics = textPaint.fontMetrics
+            val textWidth = textPaint.measureText(text)
+            // 半透明深色圆角底，保证白字在浅色和深色背景上都看得清
+            val box = RectF(
+                right - textWidth - padding * 2,
+                baseline + metrics.ascent - padding,
+                right,
+                baseline + metrics.descent + padding
             )
-            canvas.drawText(text, bitmap.width - margin - paint.measureText(text), baseline, paint)
-            baseline -= paint.textSize * LINE_SPACING
+            canvas.drawRoundRect(box, box.height() / 2, box.height() / 2, backgroundPaint)
+            canvas.drawText(text, right - padding - textWidth, baseline, textPaint)
+            baseline = box.top - padding * LINE_GAP_RATIO - padding - metrics.descent
         }
     }
 
     private const val TEXT_SIZE_RATIO = 0.035f
     private const val MARGIN_RATIO = 0.03f
-    private const val SHADOW_RATIO = 0.08f
-    private const val LINE_SPACING = 1.3f
-    private const val TEXT_ALPHA = 220
-    private const val SHADOW_ALPHA = 160
+    private const val PADDING_RATIO = 0.35f
+    private const val LINE_GAP_RATIO = 0.4f
+    private const val BACKGROUND_ALPHA = 140
 }
