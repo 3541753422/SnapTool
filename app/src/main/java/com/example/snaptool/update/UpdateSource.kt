@@ -14,15 +14,18 @@ data class UpdateSource(val host: RepoHost, val owner: String, val repo: String)
 
     val pageUrl: String get() = "https://${host.domain}/$owner/$repo"
 
-    val latestReleaseApi: String
+    val repoApi: String
         get() = when (host) {
-            RepoHost.GITHUB -> "https://api.github.com/repos/$owner/$repo/releases/latest"
-            RepoHost.GITEE -> "https://gitee.com/api/v5/repos/$owner/$repo/releases/latest"
-            RepoHost.GITCODE -> "https://api.gitcode.com/api/v5/repos/$owner/$repo/releases/latest"
-            RepoHost.GITEA -> "https://gitea.com/api/v1/repos/$owner/$repo/releases/latest"
+            RepoHost.GITHUB -> "https://api.github.com/repos/$owner/$repo"
+            RepoHost.GITEE -> "https://gitee.com/api/v5/repos/$owner/$repo"
+            RepoHost.GITCODE -> "https://api.gitcode.com/api/v5/repos/$owner/$repo"
             RepoHost.GITLAB -> "https://gitlab.com/api/v4/projects/" +
-                URLEncoder.encode("$owner/$repo", "UTF-8") + "/releases?per_page=1"
+                URLEncoder.encode("$owner/$repo", "UTF-8")
+            RepoHost.GITEA -> "https://gitea.com/api/v1/repos/$owner/$repo"
         }
+
+    val latestReleaseApi: String
+        get() = if (host == RepoHost.GITLAB) "$repoApi/releases?per_page=1" else "$repoApi/releases/latest"
 
     companion object {
         val DEFAULT_REPOS: List<String> = listOf(

@@ -20,6 +20,8 @@ data class ReleaseInfo(
     val apkUrl: String?
 )
 
+data class UpdateCheckResult(val releases: List<ReleaseInfo>, val reachableSources: Int)
+
 object UpdateChecker {
 
     private const val CONNECT_TIMEOUT_MS = 15000
@@ -27,8 +29,19 @@ object UpdateChecker {
     private const val DOWNLOAD_BUFFER_SIZE = 64 * 1024
     private const val USER_AGENT = "SnapTool-UpdateCheck"
 
-    suspend fun check(sources: List<UpdateSource>): List<ReleaseInfo> = withContext(Dispatchers.IO) {
-        sources.mapNotNull { source -> runCatching { fetchLatest(source) }.getOrNull() }
+    suspend fun check(sources: List<UpdateSource>): UpdateCheckResult = withContext(Dispatchers.IO) {
+        val releases = mutableListOf<ReleaseInfo>()
+        var reachable = 0
+        for (source in sources) {
+            try {
+                val release = fetchLatest(source)
+                reachable++
+                if (release != null) releases += release
+            } catch (e: Exception) {
+                // 单个来源不可达时继续检查其余来源
+            }
+        }
+        UpdateCheckResult(releases, reachable)
     }
 
     suspend fun download(url: String, target: File, onProgress: (Int) -> Unit): File =
@@ -90,20 +103,30 @@ object UpdateChecker {
         .split('.', '-', '_')
         .map { part -> part.takeWhile { it.isDigit() }.toIntOrNull() ?: 0 }
 
-    private fun fetchLatest(source: UpdateSource): ReleaseInfo {
-        val response = open(source.latestReleaseApi, acceptJson = true).let { connection ->
-            try {
-                if (connection.responseCode !in 200..299) {
-                    throw IOException("HTTP ${connection.responseCode}")
-                }
+    private fun fetchLatest(source: UpdateSource): ReleaseInfo? {
+        val connection = open(source.latestReleaseApi, acceptJson = true)
+        val (status, response) = try {
+            val code = connection.responseCode
+            val text = if (code in 200..299) {
                 connection.inputStream.bufferedReader().use { it.readText() }
-            } finally {
-                connection.disconnect()
+            } else {
+                ""
             }
+            code to text
+        } finally {
+            connection.disconnect()
         }
+        // 仓库没有发布时 GitCode 返回 400，其余平台返回 404。Gitee 与 GitCode 的仓库接口匿名不可用，
+        // 无法确认仓库是否存在，直接视为暂无发布；其余平台再确认一次，区分仓库地址写错的情况
+        if (status == 404 || (source.host == RepoHost.GITCODE && status == 400)) {
+            if (source.host == RepoHost.GITEE || source.host == RepoHost.GITCODE) return null
+            if (!repoExists(source)) throw IOException("Repository not found: ${source.pageUrl}")
+            return null
+        }
+        if (status !in 200..299) throw IOException("HTTP $status")
         if (source.host == RepoHost.GITLAB) {
             val releases = JSONArray(response)
-            if (releases.length() == 0) throw IOException("No release in ${source.pageUrl}")
+            if (releases.length() == 0) return null
             val json = releases.getJSONObject(0)
             val links = json.optJSONObject("assets")?.optJSONArray("links")
             return ReleaseInfo(
@@ -123,6 +146,15 @@ object UpdateChecker {
             pageUrl = json.optString("html_url").ifEmpty { source.pageUrl },
             apkUrl = findApkUrl(json.optJSONArray("assets"), "browser_download_url")
         )
+    }
+
+    private fun repoExists(source: UpdateSource): Boolean {
+        val connection = open(source.repoApi, acceptJson = true)
+        return try {
+            connection.responseCode in 200..299
+        } finally {
+            connection.disconnect()
+        }
     }
 
     private fun findApkUrl(assets: JSONArray?, vararg urlKeys: String): String? {

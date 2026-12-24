@@ -118,14 +118,14 @@ class AboutActivity : AppCompatActivity() {
         binding.btnCheckUpdate.isEnabled = false
         toast(R.string.update_checking)
         lifecycleScope.launch {
-            val releases = UpdateChecker.check(sources)
+            val result = UpdateChecker.check(sources)
             binding.btnCheckUpdate.isEnabled = true
             val current = currentVersion()
-            val newest = releases
+            val newest = result.releases
                 .filter { UpdateChecker.isNewer(it.tag, current) }
                 .maxWithOrNull { left, right -> UpdateChecker.compareVersions(left.tag, right.tag) }
             when {
-                releases.isEmpty() -> toast(R.string.update_check_failed)
+                result.reachableSources == 0 -> toast(R.string.update_check_failed)
                 newest == null -> toast(R.string.update_up_to_date)
                 else -> showUpdateDialog(newest)
             }
