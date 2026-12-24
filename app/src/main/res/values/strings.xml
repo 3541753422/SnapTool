@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">截图工具</string>
+    <string name="developer_name">碎影</string>
+    <string name="developer_email">suiying112@outlook.com</string>
+
+    <string name="notif_channel_name">截图服务</string>
+    <string name="notif_title">截图工具正在运行</string>
+    <string name="notif_text">点击悬浮球即可截图</string>
+
+    <string name="action_start_ball">开启悬浮球</string>
+    <string name="action_stop_ball">停止悬浮球</string>
+    <string name="action_stop">停止</string>
+    <string name="action_grant_overlay">授予悬浮窗权限</string>
+    <string name="status_running">悬浮球运行中</string>
+    <string name="status_stopped">悬浮球未开启</string>
+    <string name="overlay_granted">悬浮窗权限：已授予</string>
+    <string name="overlay_missing">悬浮窗权限：未授予</string>
+    <string name="need_overlay_permission">请先授予悬浮窗权限</string>
+    <string name="capture_permission_denied">未获得截屏授权</string>
+    <string name="capture_start_failed">无法启动截屏服务</string>
+    <string name="capture_failed">截图失败</string>
+    <string name="capture_countdown">%1$d 秒后截图</string>
+    <string name="saved">已保存到相册</string>
+    <string name="save_failed">保存失败</string>
+    <string name="error_load_image">无法加载截图</string>
+
+    <string name="settings_title">设置</string>
+    <string name="setting_delay">截图延时</string>
+    <string name="delay_none">0 秒</string>
+    <string name="delay_1">1 秒</string>
+    <string name="delay_3">3 秒</string>
+    <string name="delay_5">5 秒</string>
+    <string name="setting_format">图片格式</string>
+    <string name="setting_quality">JPEG 质量：%1$d</string>
+    <string name="setting_open_editor">截图后打开编辑器</string>
+    <string name="setting_watermark">水印</string>
+    <string name="watermark_none">无</string>
+    <string name="watermark_text">文字</string>
+    <string name="watermark_author">作者</string>
+    <string name="watermark_time">时间</string>
+    <string name="watermark_app_name">应用名</string>
+    <string name="hint_watermark_text">水印文字</string>
+
+    <string name="history_title">最近截图</string>
+    <string name="history_empty">还没有截图</string>
+    <string name="screenshot_desc">截图</string>
+    <string name="delete_title">删除截图</string>
+    <string name="delete_message">确定删除这张截图吗？</string>
+    <string name="action_delete">删除</string>
+    <string name="no_viewer">没有可打开图片的应用</string>
+
+    <string name="action_close">关闭</string>
+    <string name="action_undo">撤销</string>
+    <string name="action_share">分享</string>
+    <string name="action_save">保存</string>
+    <string name="action_apply_crop">应用裁剪</string>
+    <string name="tool_crop">裁剪</string>
+    <string name="tool_brush">画笔</string>
+    <string name="tool_text">文字</string>
+    <string name="tool_mosaic">马赛克</string>
+    <string name="stroke_width">粗细 %1$d</string>
+    <string name="dialog_text_title">添加文字</string>
+    <string name="hint_text">输入文字</string>
+    <string name="discard_title">放弃修改</string>
+    <string name="discard_message">当前修改尚未保存，确定放弃吗？</string>
+    <string name="action_discard">放弃</string>
+    <string name="share_chooser">分享截图</string>
+
+    <string name="action_about">关于</string>
+    <string name="about_title">关于</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_author_title">关于作者</string>
+    <string name="about_developer">开发者：%1$s</string>
+    <string name="about_email">邮箱：%1$s</string>
+    <string name="no_mail_app">没有可用的邮件应用</string>
+    <string name="no_browser">没有可打开网页的应用</string>
+
+    <string name="update_title">软件更新</string>
+    <string name="update_current_version">当前版本：%1$s</string>
+    <string name="update_repo_hint">更新来源仓库（支持 %1$s）</string>
+    <string name="update_repo_input_hint">仓库地址</string>
+    <string name="update_repo_example">例如 https://github.com/用户名/SnapTool</string>
+    <string name="action_add_repo">添加</string>
+    <string name="action_remove_repo">删除仓库</string>
+    <string name="action_check_update">检查更新</string>
+    <string name="repo_invalid">无法识别该地址，请填写 %1$s 的仓库主页地址</string>
+    <string name="repo_duplicated">该仓库已添加</string>
+    <string name="update_no_repo">请先添加更新来源仓库</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_check_failed">检查更新失败，请检查网络或仓库地址</string>
+    <string name="update_up_to_date">已是最新版本</string>
+    <string name="update_found_title">发现新版本 %1$s</string>
+    <string name="update_no_notes">（无更新说明）</string>
+    <string name="action_download">下载并安装</string>
+    <string name="action_open_release">打开发布页</string>
+    <string name="update_downloading">正在下载更新</string>
+    <string name="update_download_failed">下载失败</string>
+    <string name="install_permission_title">需要安装权限</string>
+    <string name="install_permission_message">安装更新需要允许“安装未知来源应用”，请在接下来的设置中开启</string>
+    <string name="action_grant">去授权</string>
+    <string name="update_install_failed">无法启动安装程序</string>
+</resources>
