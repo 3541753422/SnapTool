@@ -193,7 +193,7 @@ class EditActivity : AppCompatActivity() {
             ?: System.currentTimeMillis()
         Watermark.apply(
             bitmap,
-            Watermark.texts(this, settings.watermarkStyles, settings.watermarkText, captureTime)
+            Watermark.content(this, settings.watermarkStyles, settings.watermarkText, captureTime)
         )
         lifecycleScope.launch {
             val result = runCatching {

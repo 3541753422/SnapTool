@@ -40,6 +40,7 @@
     <string name="watermark_time">时间</string>
     <string name="watermark_app_name">应用名</string>
     <string name="hint_watermark_text">水印文字</string>
+    <string name="watermark_brand">SnapTool</string>
 
     <string name="history_title">最近截图</string>
     <string name="history_empty">还没有截图</string>
