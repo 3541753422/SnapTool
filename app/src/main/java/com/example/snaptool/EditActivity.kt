@@ -21,6 +21,7 @@ import com.example.snaptool.data.ImageStore
 import com.example.snaptool.data.Watermark
 import com.example.snaptool.databinding.ActivityEditBinding
 import com.example.snaptool.editor.EditCanvasView
+import com.example.snaptool.ui.applyGlassBackground
 import com.example.snaptool.ui.applySystemBarInsets
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -50,6 +51,7 @@ class EditActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        applyGlassBackground(this)
         binding = ActivityEditBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemBarInsets(binding.root)

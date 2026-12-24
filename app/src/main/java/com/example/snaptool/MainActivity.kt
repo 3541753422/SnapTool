@@ -33,6 +33,7 @@ import com.example.snaptool.data.WatermarkPreview
 import com.example.snaptool.data.WatermarkStyle
 import com.example.snaptool.databinding.ActivityMainBinding
 import com.example.snaptool.databinding.ItemPresetBinding
+import com.example.snaptool.ui.applyGlassBackground
 import com.example.snaptool.ui.applySystemBarInsets
 import com.example.snaptool.update.UpdatePrompter
 import com.google.android.material.chip.Chip
@@ -71,6 +72,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        applyGlassBackground(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemBarInsets(binding.root)

@@ -11,6 +11,7 @@ import androidx.core.view.WindowCompat
 import com.example.snaptool.data.AppSettings
 import com.example.snaptool.databinding.ActivityAboutBinding
 import com.example.snaptool.databinding.ItemRepoBinding
+import com.example.snaptool.ui.applyGlassBackground
 import com.example.snaptool.ui.applySystemBarInsets
 import com.example.snaptool.update.UpdatePrompter
 import com.example.snaptool.update.UpdateSource
@@ -29,6 +30,7 @@ class AboutActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        applyGlassBackground(this)
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemBarInsets(binding.root)

@@ -24,6 +24,7 @@ class ScreenshotAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val binding = ItemScreenshotBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        binding.thumbnail.clipToOutline = true
         return Holder(binding)
     }
 

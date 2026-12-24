@@ -50,4 +50,7 @@
     <color name="dark_surface_variant">#44474F</color>
     <color name="dark_on_surface_variant">#C4C6D0</color>
     <color name="dark_outline">#8E9099</color>
+
+    <color name="glass_card">#94FFFFFF</color>
+    <color name="glass_card_stroke">#B3FFFFFF</color>
 </resources>
